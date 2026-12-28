@@ -24,6 +24,22 @@ review gates, and role-evolution snapshots. Authentication, UI/API endpoints,
 and operations not implemented by the prototype's canonical dispatcher remain
 for later passes.
 
+## HR Integrity Center
+
+The Rails app now exposes a Gerah-style `HR Integrity Center` at `/integrity-center`.
+It follows the original Python prototype's control workflow:
+
+1. Submit an HR change in the canonical mutation command format.
+2. Run it through a rolled-back pre-flight evaluation.
+3. Review blocked policy findings such as stale JD reviews, level mismatches,
+   and leave/termination conflicts.
+4. Use segregation-of-duties approval or a reasoned, authorized exception.
+5. Apply approved changes through the canonical mutation queue.
+6. Review append-only Integrity Center events alongside canonical audit events.
+
+This is still a local demo: the current UI uses demo tenant, requester, and
+reviewer values instead of a production authentication provider.
+
 ## Import canonical data
 
 The legacy repository does not track its local `data/demo.sqlite3` database.

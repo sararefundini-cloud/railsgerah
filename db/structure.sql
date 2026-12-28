@@ -61,6 +61,24 @@ BEGIN
   SELECT RAISE(ABORT, 'applied_operations is append-only: DELETE forbidden');
 END;
 CREATE UNIQUE INDEX "idx_persons_tenant_person_key" ON "persons" ("tenant_id", "person_key") /*application='Railsgerah'*/;
+CREATE TABLE "integrity_requests" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "operation_id" varchar NOT NULL, "tenant_id" varchar NOT NULL, "op" varchar NOT NULL, "actor_id" varchar NOT NULL, "actor_role" varchar NOT NULL, "payload_json" text NOT NULL, "effective_from" date, "status" varchar NOT NULL, "preflight_status" text, "preflight_error_json" text, "reviewer_id" varchar, "reviewer_role" varchar, "override_reason" text, "reviewed_at" datetime(6), "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL);
+CREATE UNIQUE INDEX "index_integrity_requests_on_operation_id" ON "integrity_requests" ("operation_id") /*application='Railsgerah'*/;
+CREATE INDEX "index_integrity_requests_on_tenant_id_and_status" ON "integrity_requests" ("tenant_id", "status") /*application='Railsgerah'*/;
+CREATE TABLE "integrity_audit_events" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "event_id" varchar NOT NULL, "operation_id" varchar, "tenant_id" varchar NOT NULL, "actor_id" varchar NOT NULL, "action" varchar NOT NULL, "detail" text NOT NULL, "recorded_at" datetime(6) NOT NULL);
+CREATE UNIQUE INDEX "index_integrity_audit_events_on_event_id" ON "integrity_audit_events" ("event_id") /*application='Railsgerah'*/;
+CREATE INDEX "index_integrity_audit_events_on_operation_id" ON "integrity_audit_events" ("operation_id") /*application='Railsgerah'*/;
+CREATE INDEX "index_integrity_audit_events_on_tenant_id_and_recorded_at" ON "integrity_audit_events" ("tenant_id", "recorded_at") /*application='Railsgerah'*/;
+CREATE TRIGGER integrity_audit_events_no_update
+BEFORE UPDATE ON integrity_audit_events
+BEGIN
+  SELECT RAISE(ABORT, 'integrity_audit_events is append-only: UPDATE forbidden');
+END;
+CREATE TRIGGER integrity_audit_events_no_delete
+BEFORE DELETE ON integrity_audit_events
+BEGIN
+  SELECT RAISE(ABORT, 'integrity_audit_events is append-only: DELETE forbidden');
+END;
 INSERT INTO "schema_migrations" (version) VALUES
+('20261228050000'),
 ('20261228042000'),
 ('20261228040000');

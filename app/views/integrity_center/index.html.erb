@@ -1,0 +1,96 @@
+<main class="integrity-shell">
+  <header class="integrity-header">
+    <div>
+      <p class="eyebrow">Gerah HRIS</p>
+      <h1>HR Integrity Center</h1>
+      <p>Submit high-risk workforce changes through the same tenant, policy, approval, and audit controls as the canonical mutation engine.</p>
+    </div>
+  </header>
+
+  <% if notice %><p class="notice"><%= notice %></p><% end %>
+  <% if alert %><p class="alert"><%= alert %></p><% end %>
+
+  <section class="integrity-grid">
+    <article class="panel submit-panel">
+      <h2>Submit HR Change</h2>
+      <%= form_with url: integrity_preflight_path, method: :post, local: true do |form| %>
+        <div class="form-grid">
+          <label>Requester
+            <input name="actor_id" value="hr_staff_1" required>
+          </label>
+          <label>Requester role
+            <select name="actor_role">
+              <option value="hr_staff">HR staff</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+          <label>Tenant
+            <input name="tenant_id" value="<%= params[:tenant_id].presence || "demo-co" %>" required>
+          </label>
+          <label>Operation
+            <select name="op">
+              <% Mutations::Command::OPERATIONS.each do |operation| %>
+                <option value="<%= operation %>"><%= operation.tr("_", " ") %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>Operation ID
+            <input name="operation_id" placeholder="Optional; generated if blank">
+          </label>
+          <label>Effective date
+            <input type="date" name="effective_from">
+          </label>
+        </div>
+        <label>Payload JSON
+          <textarea name="payload" rows="12" required>{"legal_name":"Alex Example","rate":"25.00","position_title":"Analyst","state":"Indiana","reason_code":"new_hire"}</textarea>
+        </label>
+        <button type="submit">Run pre-flight checks</button>
+      <% end %>
+    </article>
+
+    <aside class="panel control-summary">
+      <h2>Control Summary</h2>
+      <div class="metrics">
+        <div><strong><%= @requests.count { |request| request.status == "Blocked" } %></strong><span>Blocked</span></div>
+        <div><strong><%= @requests.count { |request| request.status == "Pending approval" } %></strong><span>Pending approval</span></div>
+        <div><strong><%= @requests.count { |request| request.status == "Approved" } %></strong><span>Approved</span></div>
+      </div>
+      <p class="hint">Policy findings are retained with the request and do not erase the underlying control evidence.</p>
+    </aside>
+  </section>
+
+  <section class="panel">
+    <h2>HR Change Requests</h2>
+    <% if @requests.empty? %>
+      <p>No requests yet. Submit a change to start the pre-flight workflow.</p>
+    <% else %>
+      <div class="request-list">
+        <% @requests.each do |request| %>
+          <a class="request-row" href="<%= integrity_request_path(request) %>">
+            <span class="status <%= request.status.parameterize %>"><%= request.status %></span>
+            <strong><%= request.op.tr("_", " ") %></strong>
+            <span><%= request.operation_id %></span>
+            <span>Requested by <%= request.actor_id %></span>
+          </a>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+
+  <section class="panel">
+    <h2>Audit Trail</h2>
+    <% if @audit_events.empty? %>
+      <p>No Integrity Center events recorded.</p>
+    <% else %>
+      <div class="audit-list">
+        <% @audit_events.each do |event| %>
+          <p>
+            <time><%= event.recorded_at.iso8601 %></time>
+            <strong><%= event.action.tr("_", " ") %></strong>
+            — <%= event.detail %>
+          </p>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+</main>

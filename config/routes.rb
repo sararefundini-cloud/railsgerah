@@ -1,4 +1,11 @@
 Rails.application.routes.draw do
+  get "/integrity-center", to: "integrity_center#index", as: :integrity_center
+  get "/integrity-center/requests/:id", to: "integrity_center#show", as: :integrity_request
+  post "/integrity-center/preflight", to: "integrity_center#preflight", as: :integrity_preflight
+  post "/integrity-center/requests/:id/approve", to: "integrity_center#approve", as: :approve_integrity_request
+  post "/integrity-center/requests/:id/approve-exception", to: "integrity_center#approve_exception", as: :approve_integrity_exception
+  post "/integrity-center/requests/:id/reject", to: "integrity_center#reject", as: :reject_integrity_request
+  root "integrity_center#index"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

@@ -1,0 +1,84 @@
+<main class="integrity-shell">
+  <header class="integrity-header compact">
+    <div>
+      <p class="eyebrow">Pre-flight result</p>
+      <h1><%= @request.op.tr("_", " ") %></h1>
+      <p><%= @request.operation_id %></p>
+    </div>
+    <a class="back-link" href="<%= integrity_center_path %>">Back to Integrity Center</a>
+  </header>
+
+  <% if notice %><p class="notice"><%= notice %></p><% end %>
+  <% if alert %><p class="alert"><%= alert %></p><% end %>
+
+  <section class="integrity-grid">
+    <article class="panel">
+      <h2>Control Result</h2>
+      <p><span class="status <%= @request.status.parameterize %>"><%= @request.status %></span></p>
+      <% if @request.preflight_error_json.present? %>
+        <% error = JSON.parse(@request.preflight_error_json) %>
+        <dl class="detail-grid">
+          <dt>Policy code</dt><dd><%= error["code"] || "Policy violation" %></dd>
+          <dt>Policy reason</dt><dd><%= error["message"] || error.to_json %></dd>
+        </dl>
+      <% else %>
+        <p>The pre-flight completed without a policy block.</p>
+      <% end %>
+    </article>
+
+    <% if %w[Pending approval Blocked].include?(@request.status) %>
+      <aside class="panel approval-panel">
+        <h2>Approval or Exception</h2>
+        <%= form_with url: approve_integrity_request_path(@request), method: :post, local: true do |form| %>
+          <label>Reviewer
+            <input name="reviewer_id" value="approver_1" required>
+          </label>
+          <label>Reviewer role
+            <select name="reviewer_role">
+              <option value="approver">Approver</option>
+              <option value="admin">Admin</option>
+            </select>
+          </label>
+          <button type="submit">Approve change</button>
+        <% end %>
+
+        <% if @request.status == "Blocked" %>
+          <%= form_with url: approve_integrity_exception_path(@request), method: :post, local: true do |form| %>
+            <label>Exception reviewer
+              <input name="reviewer_id" value="approver_1" required>
+            </label>
+            <label>Reviewer role
+              <select name="reviewer_role">
+                <option value="approver">Approver</option>
+                <option value="admin">Admin</option>
+              </select>
+            </label>
+            <label>Exception reason
+              <textarea name="exception_reason" rows="3" required></textarea>
+            </label>
+            <button type="submit">Approve authorized exception</button>
+          <% end %>
+        <% end %>
+
+        <%= form_with url: reject_integrity_request_path(@request), method: :post, local: true do |form| %>
+          <input type="hidden" name="reviewer_id" value="approver_1">
+          <input type="hidden" name="reviewer_role" value="approver">
+          <button class="danger" type="submit">Reject change</button>
+        <% end %>
+      </aside>
+    <% end %>
+  </section>
+
+  <section class="panel">
+    <h2>Request Evidence</h2>
+    <dl class="detail-grid">
+      <dt>Requester</dt><dd><%= @request.actor_id %> (<%= @request.actor_role %>)</dd>
+      <dt>Tenant</dt><dd><%= @request.tenant_id %></dd>
+      <dt>Effective date</dt><dd><%= @request.effective_from || "Not supplied" %></dd>
+      <dt>Pre-flight status</dt><dd><%= @request.preflight_status || "Not recorded" %></dd>
+      <dt>Reviewer</dt><dd><%= @request.reviewer_id || "Not decided" %></dd>
+    </dl>
+    <h3>Payload</h3>
+    <pre class="payload"><%= JSON.pretty_generate(@request.payload) %></pre>
+  </section>
+</main>
