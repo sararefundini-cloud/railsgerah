@@ -1,0 +1,2 @@
+class LegacyJdVersion < ApplicationRecord
+end

@@ -1,0 +1,2 @@
+class LegacyWageReference < ApplicationRecord
+end

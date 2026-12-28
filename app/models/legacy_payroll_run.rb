@@ -1,0 +1,2 @@
+class LegacyPayrollRun < ApplicationRecord
+end

@@ -1,0 +1,2 @@
+class LegacyBenefitCaseEvent < ApplicationRecord
+end

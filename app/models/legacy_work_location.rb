@@ -1,0 +1,2 @@
+class LegacyWorkLocation < ApplicationRecord
+end

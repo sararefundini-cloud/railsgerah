@@ -1,0 +1,2 @@
+class LegacyRequest < ApplicationRecord
+end

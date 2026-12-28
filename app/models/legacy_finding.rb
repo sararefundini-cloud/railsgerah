@@ -1,0 +1,2 @@
+class LegacyFinding < ApplicationRecord
+end
