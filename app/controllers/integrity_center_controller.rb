@@ -5,6 +5,8 @@ class IntegrityCenterController < ApplicationController
     @audit_events = IntegrityAuditEvent.where(tenant_id: tenant_id).order(recorded_at: :desc).limit(100)
     @occupation_references = OccupationReference.order(:title).limit(100)
     @occupation_count = OccupationReference.count
+    @job_descriptions = JobDescription.where(tenant_id: tenant_id)
+      .includes(:occupation_reference, :jd_versions).order(id: :desc).limit(100)
   end
 
   def show
@@ -85,10 +87,67 @@ class IntegrityCenterController < ApplicationController
     redirect_to integrity_center_path, alert: error.message
   end
 
+  def create_job_description
+    JobDescriptionWorkflow.create!(
+      attributes: job_description_params,
+      tenant_id: current_tenant,
+      actor_id: params[:actor_id],
+      actor_role: params[:actor_role].presence || "hr_staff"
+    )
+    redirect_to integrity_center_path, notice: "Job description draft created."
+  rescue ArgumentError, ActiveRecord::RecordInvalid => error
+    redirect_to integrity_center_path, alert: error.message
+  end
+
+  def revise_job_description
+    job = find_job_description
+    JobDescriptionWorkflow.revise!(
+      job_description: job,
+      attributes: job_description_params,
+      actor_id: params[:actor_id],
+      actor_role: params[:actor_role].presence || "hr_staff"
+    )
+    redirect_to integrity_center_path, notice: "New job description draft version created."
+  rescue ArgumentError, ActiveRecord::RecordInvalid => error
+    redirect_to integrity_center_path, alert: error.message
+  end
+
+  def approve_job_description
+    job = find_job_description
+    JobDescriptionWorkflow.approve!(
+      job_description: job,
+      reviewer_id: params[:reviewer_id],
+      reviewer_role: params[:reviewer_role].presence || "approver"
+    )
+    redirect_to integrity_center_path, notice: "Job description approved and connected to the JD policy gate."
+  rescue ArgumentError, ActiveRecord::RecordInvalid => error
+    redirect_to integrity_center_path, alert: error.message
+  end
+
   private
+
+  def current_tenant
+    params[:tenant_id].presence || "demo-co"
+  end
 
   def find_request
     IntegrityRequest.find(params[:id])
+  end
+
+  def find_job_description
+    JobDescription.find_by!(id: params[:id], tenant_id: current_tenant)
+  end
+
+  def job_description_params
+    params.permit(
+      :occupation_code,
+      :job_title,
+      :department,
+      :job_level,
+      :summary,
+      :duties,
+      :qualifications
+    )
   end
 
   def parse_payload

@@ -93,6 +93,102 @@
     </aside>
   </section>
 
+  <section class="panel jd-library">
+    <h2>Job Description Library</h2>
+    <p class="hint">Create and version job descriptions from imported O*NET references. Approval requires a different person from the author and records an active review for mutation pre-flight checks.</p>
+    <details class="jd-create">
+      <summary>Create job description draft</summary>
+      <%= form_with url: create_job_description_path, method: :post, local: true do |form| %>
+        <input type="hidden" name="tenant_id" value="<%= params[:tenant_id].presence || "demo-co" %>">
+        <div class="form-grid">
+          <label>Author
+            <input name="actor_id" value="hr_staff_1" maxlength="100" required>
+          </label>
+          <label>Author role
+            <select name="actor_role"><option value="hr_staff">HR staff</option><option value="admin">Admin</option></select>
+          </label>
+          <label>O*NET occupation
+            <select name="occupation_code">
+              <option value="">No O*NET reference</option>
+              <% @occupation_references.each do |occupation| %>
+                <option value="<%= occupation.code %>"><%= occupation.code %> · <%= occupation.title %></option>
+              <% end %>
+            </select>
+          </label>
+          <label>Job title <input name="job_title" maxlength="200" required></label>
+          <label>Department <input name="department" maxlength="200" required></label>
+          <label>Job level <input name="job_level" maxlength="100" placeholder="e.g. L3"></label>
+        </div>
+        <label>Summary <textarea name="summary" maxlength="5000" rows="3" required></textarea></label>
+        <label>Duties <textarea name="duties" maxlength="5000" rows="5" required></textarea></label>
+        <label>Qualifications <textarea name="qualifications" maxlength="5000" rows="4" required></textarea></label>
+        <button type="submit">Save draft</button>
+      <% end %>
+    </details>
+
+    <% if @job_descriptions.empty? %>
+      <p>No job descriptions yet.</p>
+    <% else %>
+      <div class="jd-list">
+        <% @job_descriptions.each do |job| %>
+          <% latest = job.jd_versions.max_by(&:version) %>
+          <article class="jd-card">
+            <div class="jd-card-heading">
+              <div>
+                <h3><%= job.job_title %></h3>
+                <p><%= job.department %> · <%= job.occupation_reference&.code || "No O*NET code" %></p>
+              </div>
+              <% if latest %>
+                <span class="status <%= latest.status.parameterize %>">v<%= latest.version %> · <%= latest.status %></span>
+              <% end %>
+            </div>
+            <% if latest %>
+              <p><strong>Level:</strong> <%= latest.job_level.presence || "Not set" %></p>
+              <p><%= latest.summary %></p>
+              <details>
+                <summary>Version history</summary>
+                <% job.jd_versions.sort_by(&:version).reverse_each do |version| %>
+                  <p>v<%= version.version %> · <%= version.status %> · authored by <%= version.author %><%= version.approved_by.present? ? " · approved by #{version.approved_by}" : "" %></p>
+                <% end %>
+              </details>
+              <% if latest.status == "Draft" %>
+                <div class="form-grid jd-actions">
+                  <%= form_with url: approve_job_description_path(job), method: :post, local: true do |form| %>
+                    <input type="hidden" name="tenant_id" value="<%= params[:tenant_id].presence || "demo-co" %>">
+                    <label>Reviewer
+                      <input name="reviewer_id" value="approver_1" maxlength="100" required>
+                    </label>
+                    <label>Reviewer role
+                      <select name="reviewer_role"><option value="approver">Approver</option><option value="admin">Admin</option></select>
+                    </label>
+                    <button type="submit">Approve v<%= latest.version %></button>
+                  <% end %>
+                  <p class="hint">This draft is awaiting a separate reviewer; create another version after it is reviewed.</p>
+                </div>
+              <% else %>
+                <details>
+                  <summary>Create a new version</summary>
+                  <%= form_with url: revise_job_description_path(job), method: :post, local: true do |form| %>
+                    <input type="hidden" name="tenant_id" value="<%= params[:tenant_id].presence || "demo-co" %>">
+                    <label>Author <input name="actor_id" value="hr_staff_1" maxlength="100" required></label>
+                    <label>Author role
+                      <select name="actor_role"><option value="hr_staff">HR staff</option><option value="admin">Admin</option></select>
+                    </label>
+                    <label>Job level <input name="job_level" maxlength="100" value="<%= latest.job_level %>"></label>
+                    <label>Summary <textarea name="summary" maxlength="5000" required><%= latest.summary %></textarea></label>
+                    <label>Duties <textarea name="duties" maxlength="5000" required><%= latest.duties %></textarea></label>
+                    <label>Qualifications <textarea name="qualifications" maxlength="5000" required><%= latest.qualifications %></textarea></label>
+                    <button type="submit">Create next version</button>
+                  <% end %>
+                </details>
+              <% end %>
+            <% end %>
+          </article>
+        <% end %>
+      </div>
+    <% end %>
+  </section>
+
   <section class="panel">
     <h2>HR Change Requests</h2>
     <% if @requests.empty? %>

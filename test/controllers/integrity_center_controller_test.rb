@@ -103,4 +103,89 @@ class IntegrityCenterControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", "Import O*NET Occupation Data"
     assert_select "li", /Chief Executives/
   end
+
+  test "job description drafts require separate approval and create JD gate reviews" do
+    OccupationReference.create!(
+      code: "11-1011.00",
+      title: "Chief Executives",
+      description: "Direct operations of an organization.",
+      source_version: "O*NET 31.0",
+      imported_at: Time.current
+    )
+    post create_job_description_path, params: {
+      tenant_id: "demo-co",
+      actor_id: "author_1",
+      actor_role: "hr_staff",
+      occupation_code: "11-1011.00",
+      job_title: "Operations Director",
+      department: "Operations",
+      job_level: "L4",
+      summary: "Lead operating teams.",
+      duties: "Plan and coordinate daily operations.",
+      qualifications: "Relevant management experience."
+    }
+
+    job = JobDescription.find_by!(job_title: "Operations Director")
+    first_version = job.jd_versions.sole
+    assert_equal "Draft", first_version.status
+
+    post approve_job_description_path(job), params: {
+      tenant_id: "demo-co",
+      reviewer_id: "author_1",
+      reviewer_role: "approver"
+    }
+    assert_equal "Draft", first_version.reload.status
+    assert_empty JdReview.where(jd_id: job.id.to_s)
+
+    post approve_job_description_path(job), params: {
+      tenant_id: "demo-co",
+      reviewer_id: "reviewer_1",
+      reviewer_role: "approver"
+    }
+    assert_equal "Approved", first_version.reload.status
+    review = JdReview.find_by!(tenant_id: "demo-co", jd_id: job.id.to_s)
+    assert_equal 1, review.jd_version
+    assert_equal "L4", review.job_level
+    assert_equal "reviewer_1", review.reviewed_by
+    gate_result = Mutations::Submit.call(
+      {
+        operation_id: "hire_from_approved_jd",
+        op: "hire_employee",
+        effective_from: "2026-04-01",
+        payload: {
+          legal_name: "JD Gate Hire",
+          jd_id: job.id.to_s,
+          jd_version: 1,
+          job_level: "L4",
+          hire_level: "L4"
+        }
+      },
+      actor_id: "hr_staff_2",
+      tenant_id: "demo-co",
+      role: "hr_staff"
+    )
+    assert_equal "applied", gate_result[:status], gate_result.inspect
+
+    post revise_job_description_path(job), params: {
+      tenant_id: "demo-co",
+      actor_id: "author_2",
+      actor_role: "hr_staff",
+      job_level: "L5",
+      summary: "Lead expanded operating teams.",
+      duties: "Set strategy and coordinate daily operations.",
+      qualifications: "Relevant senior management experience."
+    }
+    second_version = job.jd_versions.order(:version).last
+    assert_equal 2, second_version.version
+    assert_equal "Draft", second_version.status
+
+    post approve_job_description_path(job), params: {
+      tenant_id: "demo-co",
+      reviewer_id: "reviewer_2",
+      reviewer_role: "admin"
+    }
+    assert_equal "Approved", second_version.reload.status
+    assert_equal 2, JdReview.where(tenant_id: "demo-co", jd_id: job.id.to_s).count
+    assert_equal 2, RoleEvolutionVersion.where(tenant_id: "demo-co").maximum(:version)
+  end
 end

@@ -3,6 +3,9 @@ Rails.application.routes.draw do
   get "/integrity-center/requests/:id", to: "integrity_center#show", as: :integrity_request
   post "/integrity-center/preflight", to: "integrity_center#preflight", as: :integrity_preflight
   post "/integrity-center/onet-import", to: "integrity_center#import_onet", as: :integrity_onet_import
+  post "/integrity-center/job-descriptions", to: "integrity_center#create_job_description", as: :create_job_description
+  post "/integrity-center/job-descriptions/:id/revise", to: "integrity_center#revise_job_description", as: :revise_job_description
+  post "/integrity-center/job-descriptions/:id/approve", to: "integrity_center#approve_job_description", as: :approve_job_description
   post "/integrity-center/requests/:id/approve", to: "integrity_center#approve", as: :approve_integrity_request
   post "/integrity-center/requests/:id/approve-exception", to: "integrity_center#approve_exception", as: :approve_integrity_exception
   post "/integrity-center/requests/:id/reject", to: "integrity_center#reject", as: :reject_integrity_request

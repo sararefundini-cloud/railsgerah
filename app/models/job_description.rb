@@ -3,5 +3,5 @@ class JobDescription < ApplicationRecord
     optional: true, inverse_of: :job_descriptions
   has_many :jd_versions, dependent: :restrict_with_exception
 
-  validates :job_title, :department, :created_by, presence: true
+  validates :tenant_id, :job_title, :department, :created_by, presence: true
 end

@@ -69,6 +69,15 @@ button.danger { background: var(--red); }
 .occupation-list { list-style: none; padding: 0; max-height: 340px; overflow: auto; }
 .occupation-list li { display: grid; gap: 2px; padding: 9px 0; border-top: 1px solid var(--line); }
 .occupation-list span { color: var(--muted); font-size: 13px; }
+.jd-create { margin: 16px 0; }
+.jd-create > summary, .jd-card details > summary { cursor: pointer; color: var(--blue); font-weight: 800; margin: 8px 0; }
+.jd-list { display: grid; gap: 12px; }
+.jd-card { border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.jd-card h3 { margin: 0 0 4px; }
+.jd-card p { color: var(--muted); }
+.jd-card-heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.jd-actions { align-items: start; margin-top: 12px; }
+.jd-actions > form, .jd-actions > details { display: grid; align-content: start; gap: 10px; }
 
 @media (max-width: 800px) {
   .integrity-grid, .form-grid { grid-template-columns: 1fr; }

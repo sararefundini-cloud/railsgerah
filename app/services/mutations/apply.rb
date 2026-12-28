@@ -494,7 +494,11 @@ module Mutations
         return
       end
       if @payload["jd_version"].present?
-        version = Integer(@payload["jd_version"], 10)
+        raw_version = @payload["jd_version"]
+        unless raw_version.is_a?(Integer) || raw_version.is_a?(String)
+          raise ArgumentError, "jd_version must be an integer"
+        end
+        version = raw_version.is_a?(Integer) ? raw_version : Integer(raw_version, 10)
         reviews = reviews.where(jd_version: version)
       end
       reviews.order(last_reviewed_at: :desc, review_id: :desc).first

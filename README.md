@@ -46,6 +46,12 @@ occupation library, updating existing codes on re-import. The upload is limited
 to 500 KB per batch to match the Python prototype; split larger official files
 into CSV batches with the same headers.
 
+The occupation library supports job-description drafts and immutable version
+history. A different approver must approve each draft; approval creates an
+active `JdReview` and role-evolution snapshot used by the existing mutation
+pre-flight gates. Demo actor and reviewer fields are not production
+authentication.
+
 ## Import canonical data
 
 The legacy repository does not track its local `data/demo.sqlite3` database.
