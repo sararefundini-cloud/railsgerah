@@ -99,7 +99,19 @@ CREATE TABLE "legacy_sessions" ("token_hash" varchar NOT NULL PRIMARY KEY, "tena
 CREATE TABLE "legacy_requests" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "tenant_id" varchar DEFAULT 'demo-co' NOT NULL, "text" varchar NOT NULL, "requester" varchar NOT NULL, "kind" varchar, "employee_id" varchar, "params" text NOT NULL, "problems" text NOT NULL, "status" varchar NOT NULL, "created_at" varchar NOT NULL, "decided_by" varchar, "decided_at" varchar);
 CREATE TABLE "legacy_request_tasks" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "request_id" integer NOT NULL, "tenant_id" varchar DEFAULT 'demo-co' NOT NULL, "title" varchar NOT NULL, "status" varchar DEFAULT 'Pending' NOT NULL);
 CREATE TABLE "legacy_pay_jd_checks" ("request_id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "job_id" integer, "version" integer, "reviewed_by" varchar, "reviewed_at" varchar, "tenant_id" varchar DEFAULT 'demo-co' NOT NULL);
+CREATE TABLE "occupation_references" ("code" varchar NOT NULL PRIMARY KEY, "title" varchar NOT NULL, "description" text NOT NULL, "source_version" varchar NOT NULL, "imported_at" datetime(6) NOT NULL);
+CREATE TABLE "job_descriptions" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "occupation_code" varchar, "job_title" varchar NOT NULL, "department" varchar NOT NULL, "created_by" varchar NOT NULL, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_0d467142f9"
+FOREIGN KEY ("occupation_code")
+  REFERENCES "occupation_references" ("code")
+);
+CREATE TABLE "jd_versions" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL, "job_description_id" integer NOT NULL, "version" integer NOT NULL, "summary" text NOT NULL, "duties" text NOT NULL, "qualifications" text NOT NULL, "status" varchar NOT NULL, "author" varchar NOT NULL, "approved_at" datetime(6), "approved_by" varchar, "created_at" datetime(6) NOT NULL, "updated_at" datetime(6) NOT NULL, CONSTRAINT "fk_rails_8b2a51a716"
+FOREIGN KEY ("job_description_id")
+  REFERENCES "job_descriptions" ("id")
+);
+CREATE INDEX "index_jd_versions_on_job_description_id" ON "jd_versions" ("job_description_id") /*application='Railsgerah'*/;
+CREATE UNIQUE INDEX "index_jd_versions_on_job_description_id_and_version" ON "jd_versions" ("job_description_id", "version") /*application='Railsgerah'*/;
 INSERT INTO "schema_migrations" (version) VALUES
+('20261228070000'),
 ('20261228060000'),
 ('20261228050000'),
 ('20261228042000'),

@@ -59,6 +59,40 @@
     </aside>
   </section>
 
+  <section class="integrity-grid onet-section">
+    <article class="panel">
+      <h2>Import O*NET Occupation Data</h2>
+      <p class="hint">Upload the official O*NET Occupation Data CSV to seed job-description occupation references. This imports code, title, and description only; it does not fetch external data.</p>
+      <%= form_with url: integrity_onet_import_path, method: :post, multipart: true, local: true do |form| %>
+        <div class="form-grid">
+          <label>O*NET source version
+            <input name="source_version" value="O*NET 31.0" maxlength="64" required>
+          </label>
+          <label>Occupation CSV
+            <%= form.file_field :onet_file, accept: ".csv,text/csv", required: true %>
+          </label>
+        </div>
+        <button type="submit">Import occupation reference data</button>
+      <% end %>
+      <p class="hint">CSV must be at most 500 KB and include the columns “O*NET-SOC Code”, “Title”, and “Description”. Re-imports update matching occupation codes.</p>
+    </article>
+    <aside class="panel control-summary">
+      <h2>Occupation Library</h2>
+      <div class="metrics">
+        <div><strong><%= @occupation_count %></strong><span>Imported occupations</span></div>
+      </div>
+      <% if @occupation_references.any? %>
+        <ul class="occupation-list">
+          <% @occupation_references.each do |occupation| %>
+            <li><strong><%= occupation.title %></strong><span><%= occupation.code %> · <%= occupation.source_version %></span></li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p>No O*NET occupations have been imported yet.</p>
+      <% end %>
+    </aside>
+  </section>
+
   <section class="panel">
     <h2>HR Change Requests</h2>
     <% if @requests.empty? %>

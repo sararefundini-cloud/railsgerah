@@ -40,6 +40,12 @@ It follows the original Python prototype's control workflow:
 This is still a local demo: the current UI uses demo tenant, requester, and
 reviewer values instead of a production authentication provider.
 
+The Integrity Center also accepts O*NET occupation CSV uploads. It imports the
+`O*NET-SOC Code`, `Title`, and `Description` columns into a code-keyed
+occupation library, updating existing codes on re-import. The upload is limited
+to 500 KB per batch to match the Python prototype; split larger official files
+into CSV batches with the same headers.
+
 ## Import canonical data
 
 The legacy repository does not track its local `data/demo.sqlite3` database.

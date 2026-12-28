@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   get "/integrity-center", to: "integrity_center#index", as: :integrity_center
   get "/integrity-center/requests/:id", to: "integrity_center#show", as: :integrity_request
   post "/integrity-center/preflight", to: "integrity_center#preflight", as: :integrity_preflight
+  post "/integrity-center/onet-import", to: "integrity_center#import_onet", as: :integrity_onet_import
   post "/integrity-center/requests/:id/approve", to: "integrity_center#approve", as: :approve_integrity_request
   post "/integrity-center/requests/:id/approve-exception", to: "integrity_center#approve_exception", as: :approve_integrity_exception
   post "/integrity-center/requests/:id/reject", to: "integrity_center#reject", as: :reject_integrity_request

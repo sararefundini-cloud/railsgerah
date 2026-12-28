@@ -3,6 +3,8 @@ class IntegrityCenterController < ApplicationController
     tenant_id = params[:tenant_id].presence || "demo-co"
     @requests = IntegrityRequest.where(tenant_id: tenant_id).order(created_at: :desc).limit(100)
     @audit_events = IntegrityAuditEvent.where(tenant_id: tenant_id).order(recorded_at: :desc).limit(100)
+    @occupation_references = OccupationReference.order(:title).limit(100)
+    @occupation_count = OccupationReference.count
   end
 
   def show
@@ -62,6 +64,25 @@ class IntegrityCenterController < ApplicationController
     redirect_to integrity_request_path(request), notice: "HR change rejected."
   rescue ArgumentError => error
     redirect_to integrity_request_path(request), alert: error.message
+  end
+
+  def import_onet
+    upload = params[:onet_file]
+    imported = OnetOccupationImporter.call(
+      file: upload,
+      source_version: params[:source_version]
+    )
+    IntegrityAuditEvent.create!(
+      event_id: "int_#{SecureRandom.hex(6)}",
+      tenant_id: "demo-co",
+      actor_id: "local-import",
+      action: "onet_occupations_imported",
+      detail: "#{imported} occupation records imported from #{upload.original_filename}",
+      recorded_at: Time.current
+    )
+    redirect_to integrity_center_path, notice: "Imported #{imported} O*NET occupation records."
+  rescue ArgumentError, ActiveRecord::RecordInvalid => error
+    redirect_to integrity_center_path, alert: error.message
   end
 
   private

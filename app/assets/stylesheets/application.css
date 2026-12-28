@@ -65,6 +65,10 @@ button.danger { background: var(--red); }
 .audit-list p { border-bottom: 1px solid var(--line); padding-bottom: 9px; }
 .audit-list time { color: var(--muted); margin-right: 8px; }
 .back-link { color: var(--blue); font-weight: 800; }
+.onet-section { margin-top: 16px; }
+.occupation-list { list-style: none; padding: 0; max-height: 340px; overflow: auto; }
+.occupation-list li { display: grid; gap: 2px; padding: 9px 0; border-top: 1px solid var(--line); }
+.occupation-list span { color: var(--muted); font-size: 13px; }
 
 @media (max-width: 800px) {
   .integrity-grid, .form-grid { grid-template-columns: 1fr; }
