@@ -1,0 +1,2 @@
+class LegacyPerformanceRecord < ApplicationRecord
+end

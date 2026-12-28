@@ -1,5 +1,5 @@
 namespace :db do
-  desc "Import canonical HRIS data from the legacy Gerah SQLite database"
+  desc "Import canonical and legacy Gerah HRIS data from the legacy SQLite database"
   task import_legacy: :environment do
     source_path = ENV.fetch("LEGACY_DB") do
       abort "Set LEGACY_DB to the path of the legacy SQLite database."

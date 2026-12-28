@@ -1,0 +1,2 @@
+class LegacyException < ApplicationRecord
+end

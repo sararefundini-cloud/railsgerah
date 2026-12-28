@@ -1,0 +1,2 @@
+class LegacyRequestTask < ApplicationRecord
+end

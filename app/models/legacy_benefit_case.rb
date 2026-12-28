@@ -1,0 +1,2 @@
+class LegacyBenefitCase < ApplicationRecord
+end

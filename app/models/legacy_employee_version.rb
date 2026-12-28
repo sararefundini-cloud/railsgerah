@@ -1,0 +1,2 @@
+class LegacyEmployeeVersion < ApplicationRecord
+end

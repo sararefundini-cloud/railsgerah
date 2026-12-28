@@ -1,0 +1,2 @@
+class LegacyJobDescription < ApplicationRecord
+end

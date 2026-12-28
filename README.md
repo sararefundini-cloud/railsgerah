@@ -53,5 +53,8 @@ LEGACY_DB=/absolute/path/to/demo.sqlite3 bin/rails db:import_legacy
 The importer reads the source database only, preserves source IDs and tenant IDs,
 and runs in a Rails transaction. It refuses to overwrite an existing target row
 or discard a source column. Missing canonical tables and legacy tables not yet
-mapped are reported. This first pass imports canonical records; legacy UI/payroll
-tables still need a separate mapping.
+mapped are reported. The migration now also maps legacy Gerah employees,
+findings/events, payroll simulations, benefits exceptions, life-event requests,
+unified exceptions, performance records, employee history, job descriptions,
+JD versions, wage references, demo users/sessions, and request sign-off records
+into Rails-compatible tables.
